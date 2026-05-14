@@ -92,12 +92,14 @@ for subdir in calendars features instruments; do
 done
 echo "Qlib data validated: ${QLIB_DATA}"
 
-# Ensure Qlib data symlink
+# Ensure Qlib data symlink (region-aware; defaults to us_data)
 if [ -n "${QLIB_DATA}" ]; then
     QLIB_SYMLINK_DIR="$HOME/.qlib/qlib_data"
-    if [ ! -L "${QLIB_SYMLINK_DIR}/cn_data" ] || [ "$(readlink -f ${QLIB_SYMLINK_DIR}/cn_data 2>/dev/null)" != "$(readlink -f ${QLIB_DATA})" ]; then
-        mkdir -p "${QLIB_SYMLINK_DIR}"
-        ln -sfn "${QLIB_DATA}" "${QLIB_SYMLINK_DIR}/cn_data"
+    QLIB_DATA_NAME="${QLIB_DATA_NAME:-us_data}"
+    mkdir -p "${QLIB_SYMLINK_DIR}"
+    # Best-effort symlink; on Windows without admin, real data dir is used as-is.
+    if [ "$(readlink -f ${QLIB_SYMLINK_DIR}/${QLIB_DATA_NAME} 2>/dev/null)" != "$(readlink -f ${QLIB_DATA} 2>/dev/null)" ]; then
+        ln -sfn "${QLIB_DATA}" "${QLIB_SYMLINK_DIR}/${QLIB_DATA_NAME}" 2>/dev/null || true
     fi
 fi
 

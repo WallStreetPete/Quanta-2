@@ -41,11 +41,12 @@ factor_source:
 ######################################################################
 
 data:
-  provider_uri: "~/.qlib/qlib_data/cn_data"
-  region: "cn"
-  market: "csi300"
-  start_time: "2016-01-01"
-  end_time: "2025-12-26"
+  provider_uri: "~/.qlib/qlib_data/us_data"
+  region: "us"
+  market: "sp500"
+  # Refreshed via yfinance through 2026-05-12.
+  start_time: "2008-01-01"
+  end_time: "2026-05-12"
 
 ######################################################################
 # 3. Dataset and preprocessing (dataset)
@@ -80,9 +81,9 @@ dataset:
         fields_group: "label"
 
   segments:
-    train: ["2016-01-01", "2020-12-31"]
-    valid: ["2021-01-01", "2021-12-31"]
-    test:  ["2022-01-01", "2025-12-26"]
+    train: ["2008-01-01", "2021-12-31"]
+    valid: ["2022-01-01", "2022-12-31"]
+    test:  ["2023-01-01", "2026-05-12"]
 
 ######################################################################
 # 4. Model (model)
@@ -121,16 +122,17 @@ backtest:
       n_drop: 5
 
   backtest:
-    start_time: "2022-01-01"
-    end_time: "2025-12-26"
+    start_time: "2023-01-01"
+    end_time: "2026-05-11"
     account: 100000000
-    benchmark: "SH000300"
+    benchmark: "gspc"
     exchange_kwargs:
-      limit_threshold: 0.095
+      limit_threshold: null
       deal_price: "open"
-      open_cost: 0.0005
-      close_cost: 0.0015
-      min_cost: 5
+      # 1 bp round-trip
+      open_cost: 0.00005
+      close_cost: 0.00005
+      min_cost: 1
 
 ######################################################################
 # 6. LLM (for custom factor computation)

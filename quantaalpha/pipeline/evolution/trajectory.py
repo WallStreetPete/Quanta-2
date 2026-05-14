@@ -88,7 +88,13 @@ class StrategyTrajectory:
         return hashlib.md5(content.encode()).hexdigest()[:12]
     
     def get_primary_metric(self) -> Optional[float]:
-        """Get the primary metric (RankIC) for comparison."""
+        """Primary metric for parent selection: prefer realized portfolio info ratio
+        (excess return / std, after cost) which directly tracks Sharpe-style alpha.
+        Fall back to RankIC if portfolio metrics absent.
+        """
+        ir = self.backtest_metrics.get("information_ratio")
+        if ir is not None:
+            return ir
         return self.backtest_metrics.get("RankIC")
     
     def is_successful(self) -> bool:

@@ -856,7 +856,12 @@ class APIBackend:
                         message["content"] = message["content"] + "\nPlease respond in json format."
                         if message["role"] == "system":
                             break
-                kwargs["response_format"] = {"type": "json_object"}
+                # Anthropic's OpenAI-compat endpoint rejects response_format={"type":"json_object"}
+                # (it only accepts json_schema). The "Please respond in json format" injection above
+                # is enough for Claude. Skip response_format when targeting api.anthropic.com.
+                _base = str(getattr(self.chat_client, "base_url", "") or "").lower()
+                if "anthropic" not in _base:
+                    kwargs["response_format"] = {"type": "json_object"}
             response = self.chat_client.chat.completions.create(**kwargs)
 
             

@@ -6,15 +6,16 @@
 # =============================================================================
 
 qlib_init:
-    provider_uri: "~/.qlib/qlib_data/cn_data"
-    region: cn
+    provider_uri: "~/.qlib/qlib_data/us_data"
+    region: us
 
-market: &market csi300
-benchmark: &benchmark SH000300
+market: &market sp500
+benchmark: &benchmark gspc
 
 data_handler_config: &data_handler_config
-    start_time: 2016-01-01
-    end_time: 2025-12-26
+    # Refreshed via yfinance through 2026-05-12.
+    start_time: 2008-01-01
+    end_time: 2026-05-12
     instruments: *market
     data_loader:
         class: qlib.contrib.data.loader.QlibDataLoader
@@ -59,17 +60,20 @@ port_analysis_config: &port_analysis_config
             topk: 50
             n_drop: 5
     backtest:
-        start_time: 2021-01-01
-        end_time: 2021-12-31
+        # 2023-2026 out-of-sample test window. end_time one day before last data point
+        # (qlib's strategy peeks at next day).
+        start_time: 2023-01-01
+        end_time: 2026-05-11
         account: 100000000
         benchmark: *benchmark
         exchange_kwargs:
             codes: *market
-            limit_threshold: 0.095
+            limit_threshold: null
             deal_price: open
-            open_cost: 0.0005
-            close_cost: 0.0015
-            min_cost: 5
+            # Cost = 1 bp round-trip (0.5 bps each leg). Min $1.
+            open_cost: 0.00005
+            close_cost: 0.00005
+            min_cost: 1
 
 task:
     model:
@@ -97,9 +101,9 @@ task:
                 module_path: qlib.contrib.data.handler
                 kwargs: *data_handler_config
             segments:
-                train: [2016-01-01, 2019-12-31]
-                valid: [2020-01-01, 2020-12-31]
-                test: [2021-01-01, 2021-12-31]
+                train: [2008-01-01, 2021-12-31]
+                valid: [2022-01-01, 2022-12-31]
+                test: [2023-01-01, 2026-05-12]
 
     record:
         - class: SignalRecord
