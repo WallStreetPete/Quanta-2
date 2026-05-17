@@ -162,7 +162,13 @@ class QlibFactorRunner(CachedRunner[QlibFactorExperiment]):
 
 
         # Run backtest (local or Docker). Config name must match factor_template files (e.g. conf_baseline.yaml).
-        config_name = "conf_baseline.yaml" if len(exp.based_experiments) == 0 else "conf_combined_factors.yaml"
+        # QUANTA_UNIVERSE=semis switches to the semis-universe configs (us_semis qlib tree, 10 names, SOXX bench).
+        universe = (os.environ.get("QUANTA_UNIVERSE") or "sp500").lower()
+        suffix = "_semis" if universe == "semis" else ""
+        config_name = (
+            f"conf_baseline{suffix}.yaml" if len(exp.based_experiments) == 0
+            else f"conf_combined_factors{suffix}.yaml"
+        )
         logger.info(f"Execute factor backtest (Use {'Local' if use_local else 'Docker container'}): {config_name}")
         
         # Ensure workspace and config are ready (execute() does not call before_execute()).
